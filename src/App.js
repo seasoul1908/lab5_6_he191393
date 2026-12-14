@@ -6,15 +6,15 @@ import AppProvider from "./provider/AppProvider";
 
 function App() {
     return (
-        <AppProvider>
-            <BrowserRouter>
+        <BrowserRouter>
+            <AppProvider>
                 <Header />
                 <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/create" element={<CreateEmployee />} />
                 </Routes>
-            </BrowserRouter>
-        </AppProvider>
+            </AppProvider>
+        </BrowserRouter>
     )
 }
 

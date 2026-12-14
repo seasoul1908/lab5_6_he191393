@@ -1,10 +1,9 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Badge, Button, Container, Form, Table } from 'react-bootstrap'
 import { useAppContext } from '../provider/AppProvider';
 
 function EmployeeDirectory() {
-    const { employees, departments, selectedDepId } = useAppContext();
-    const [searchTerm, setSearchTerm] = useState("");
+    const { employees, departments, projects, workons, selectedDepIds, searchTerm, updateSearchParam } = useAppContext();
     const findDepartment = (id) => {
         const dept = departments.find((d) => String(d.id) === String(id));
         if (!dept) return "";
@@ -22,10 +21,23 @@ function EmployeeDirectory() {
         return `${employee.empName.lastName} ${employee.empName.firstName}`
     }
 
+    const getProjectsInfo = (empId) => {
+        const empWorkons = workons.filter((w) => String(w.empId) === String(empId));
+        if (empWorkons.length === 0) return "None - Total: 0";
+        const projectItems = empWorkons.map((w) => {
+            const project = projects.find((p) => String(p.id) === String(w.proId));
+            const proName = project ? project.proName : `Project ${w.proId}`;
+            return `${proName}(${w.workHours})`;
+        });
+        const totalHours = empWorkons.reduce((sum, w) => sum + Number(w.workHours || 0), 0);
+        return `${projectItems.join(", ")} - Total: ${totalHours}`;
+    };
+
     const keyword = searchTerm.trim().toLowerCase();
+
     const filteredEmployees = employees.filter((emp) => {
         const matchDepartment =
-            selectedDepId === "" || String(emp.depId) === String(selectedDepId);
+            selectedDepIds.length === 0 || selectedDepIds.includes(String(emp.depId));
         const fullName = `${emp.empName.firstName} ${emp.empName.lastName}`.toLowerCase();
         const reverseFullName = `${emp.empName.lastName} ${emp.empName.firstName}`.toLowerCase();
         const depName = findDepartment(emp.depId).toLowerCase();
@@ -37,6 +49,7 @@ function EmployeeDirectory() {
             depName.includes(keyword);
         return matchDepartment && matchSearch;
     }).sort((a, b) => Number(b.empSalary) - Number(a.empSalary));
+
     return (
         <Container>
             <h1 style={{ fontWeight: "bold" }}>Employee Directory</h1>
@@ -45,7 +58,7 @@ function EmployeeDirectory() {
                     type="text"
                     placeholder="Enter title to search"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => updateSearchParam("search", e.target.value)}
                 />
             </div>
             <Table bordered hover responsive>
@@ -72,7 +85,7 @@ function EmployeeDirectory() {
                                     <Badge bg="warning" text="dark">
                                         {countDepentdents(emp.id)}
                                     </Badge></td>
-                                <td>Test</td>
+                                <td>{getProjectsInfo(emp.id)}</td>
                                 <td className='d-flex'>
                                     <Button size='sm' variant="success" >Detail</Button>
                                     <Button size='sm' variant="warning">Edit</Button>
